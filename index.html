@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VANG · Free Fire Panel</title>
+<style>
+  :root{
+    --bg:#07090f; --card:#0e1420; --card2:#121a29;
+    --acc:#ff6a00; --acc2:#ffb347; --txt:#e8edf5; --mut:#8b95a7;
+    --ok:#22c55e; --line:#1c2637;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{background:var(--bg);color:var(--txt);font-family:-apple-system,'Segoe UI',Roboto,sans-serif;min-height:100vh;
+    background-image:radial-gradient(ellipse 80% 40% at 50% -5%,rgba(255,106,0,.18),transparent),radial-gradient(ellipse 60% 30% at 90% 110%,rgba(255,179,71,.07),transparent)}
+  .wrap{max-width:480px;margin:0 auto;padding:16px 14px 40px}
+
+  /* ---------- HEADER ---------- */
+  header{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
+  .logo{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--acc),#ff2d55);
+    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#fff;
+    box-shadow:0 4px 18px rgba(255,106,0,.45)}
+  .logo span{transform:skewX(-8deg)}
+  h1{font-size:19px;font-weight:800;letter-spacing:.5px}
+  h1 em{font-style:normal;color:var(--acc)}
+  .sub{font-size:11.5px;color:var(--mut);margin-top:2px}
+  .badge{margin-left:auto;background:rgba(34,197,94,.12);color:var(--ok);border:1px solid rgba(34,197,94,.35);
+    font-size:10.5px;font-weight:700;padding:5px 10px;border-radius:99px;display:flex;align-items:center;gap:5px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+  /* ---------- CARD ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1.4px;color:var(--acc2);
+    margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .card h2::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  /* ---------- GATE ---------- */
+  #gate input{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--txt);
+    padding:14px;font-size:16px;letter-spacing:2px;text-align:center;outline:none}
+  #gate input:focus{border-color:var(--acc)}
+  .btn{width:100%;margin-top:10px;background:linear-gradient(135deg,var(--acc),#ff3d2e);border:none;border-radius:12px;
+    color:#fff;font-size:15px;font-weight:800;padding:14px;cursor:pointer;letter-spacing:.5px;
+    box-shadow:0 4px 16px rgba(255,106,0,.35);transition:.15s}
+  .btn:active{transform:scale(.97)}
+  .hint{font-size:11.5px;color:var(--mut);text-align:center;margin-top:9px;line-height:1.5}
+  .err{color:#ff5a5a;font-size:12px;text-align:center;margin-top:8px;display:none}
+
+  /* ---------- MAIN PANEL ---------- */
+  #panel{display:none}
+  .row{display:flex;align-items:center;justify-content:space-between;padding:11px 2px;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:none}
+  .row .info{display:flex;align-items:center;gap:11px;min-width:0}
+  .ico{width:38px;height:38px;border-radius:10px;background:var(--card2);display:flex;align-items:center;
+    justify-content:center;font-size:18px;flex-shrink:0}
+  .row b{font-size:14px;display:block}
+  .row small{font-size:11px;color:var(--mut);display:block;margin-top:1px}
+  .sw{position:relative;width:50px;height:28px;flex-shrink:0;cursor:pointer}
+  .sw input{opacity:0;width:0;height:0;position:absolute}
+  .track{position:absolute;inset:0;background:#232f44;border-radius:99px;transition:.2s}
+  .track::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;
+    background:#66748c;transition:.2s}
+  .sw input:checked + .track{background:linear-gradient(135deg,var(--acc),#ff3d2e)}
+  .sw input:checked + .track::after{left:25px;background:#fff}
+
+  /* slider rows */
+  .slider-row{padding:11px 2px;border-bottom:1px solid var(--line)}
+  .slider-row:last-child{border-bottom:none}
+  .slider-head{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px}
+  .slider-head span:last-child{color:var(--acc2);font-weight:700}
+  input[type=range]{width:100%;accent-color:var(--acc);height:22px}
+
+  /* status bar */
+  .status{display:flex;gap:8px;margin-bottom:12px}
+  .chip{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 6px;text-align:center}
+  .chip b{font-size:15px;color:var(--acc2)}
+  .chip small{display:block;font-size:9.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.8px;margin-top:2px}
+
+  .foot{text-align:center;font-size:10.5px;color:var(--mut);margin-top:18px;line-height:1.6}
+  .foot b{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo"><span>V</span></div>
+    <div>
+      <h1>VANG · <em>Free Fire</em></h1>
+      <div class="sub">Panel mod v2.0 · OB44 · iOS</div>
+    </div>
+    <div class="badge"><div class="dot"></div>ONLINE</div>
+  </header>
+
+  <!-- GATE -->
+  <div class="card" id="gate">
+    <h2>🔑 Llave de acceso</h2>
+    <input id="keyInput" type="text" placeholder="VANG-XXXX-XXXX" autocomplete="off" autocapitalize="characters">
+    <button class="btn" onclick="unlock()">ACTIVAR PANEL</button>
+    <div class="err" id="errKey">Llave incorrecta. Prueba con <b>VANG-FREEFIRE</b></div>
+    <div class="hint">Llave de demostración: <b style="color:var(--acc2)">VANG-FREEFIRE</b><br>También acepta: VANG-2026</div>
+  </div>
+
+  <!-- PANEL -->
+  <div id="panel">
+    <div class="status">
+      <div class="chip"><b id="cntOn">0</b><small>Activos</small></div>
+      <div class="chip"><b>HS 92%</b><small>Precisión</small></div>
+      <div class="chip"><b>0.03s</b><small>Respuesta</small></div>
+    </div>
+
+    <div class="card">
+      <h2>🎯 Aim &amp; Disparo</h2>
+      <div class="row"><div class="info"><div class="ico">🎯</div><div><b>Aimbot Automático</b><small>Puntería perfecta al headshot</small></div></div>
+        <label class="sw"><input type="checkbox" checked onchange="cnt()"><span class="track"></span></label></div>
+      <div class="row"><div class="info"><div class="ico">💥</div><div><b>Headshot Seguro</b><small>Disparo a la cabeza garantizado</small></div></div>
+        <label class="sw"><input type="checkbox" checked onchange="cnt()"><span class="track"></span></label></div>
+      <div class="row"><div class="info"><div class="ico">🔫</div><div><b>Sin Retroceso</b><div></div><small>Arma sin recoil, puro laser</small></div></div>
+        <label class="sw"><input type="checkbox" checked onchange="cnt()"><span class="track"></span></label></div>
+      <div class="row"><div class="info"><div class="ico">⚡</div><div><b>Disparo Rápido</b><small>Cadencia aumentada x2</small></div></div>
+        <label class="sw"><input type="checkbox" onchange="cnt()"><span class="track"></span></label></div>
+      <div class="slider-row">
+        <div class="slider-head"><span>🎯 Fuerza del Aimbot</span><span id="vAim">80%</span></div>
+        <input type="range" min="0" max="100" value="80" oninput="vAim.textContent=this.value+'%'">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>👁️ Visión &amp; Mapa</h2>
+      <div class="row"><div class="info"><div class="ico">👁️</div><div><b>ESP Jugadores</b><small>Nombre, vida y distancia</small></div></div>
+        <label class="sw"><input type="checkbox" checked onchange="cnt()"><span class="track"></span></label></div>
+      <div class="row"><div class="info"><div class="ico">🧱</div><div><b>Wallhack</b><small>Ver enemigos através de paredes</small></div></div>
+        <label class="sw"><input type="checkbox" checked onchange="cnt()"><span class="track"></span></label></div>
+      <div class="row"><div class="info"><div class="ico">📦</div><div><b>Loot ESP</b><small>Armas y objetos raros en el mapa</small></div></div>
+        <label class="sw"><input type="checkbox" onchange="cnt()"><span class="track"></span></label></div>
+      <div class="row"><div class="info"><div class="ico">🌫️</div><div><b>Sin Niebla</b><small>Quita la niebla del mapa</small></div></div>
+        <label class="sw"><input type="checkbox" onchange="cnt()"><span class="track"></span></label></div>
+    </div>
+
+    <div class="card">
+      <h2>🏃 Movimiento &amp; Física</h2>
+      <div class="row"><div class="info"><div class="ico">🏃</div><div><b>Velocidad x2</b><small>Corre el doble de rápido</small></div></div>
+        <label class="sw"><input type="checkbox" onchange="cnt()"><span class="track"></span></label></div>
+      <div class="row"><div class="info"><div class="ico">🦘</div><div><b>Salto Alto</b><small>Salta mucho más alto</small></div></div>
+        <label class="sw"><input type="checkbox" onchange="cnt()"><span class="track"></span></label></div>
+      <div class="row"><div class="info"><div class="ico">🛡️</div><div><b>Vida Infinita</b><small>Escudo y HP regenerados</small></div></div>
+        <label class="sw"><input type="checkbox" onchange="cnt()"><span class="track"></span></label></div>
+      <div class="row"><div class="info"><div class="ico">🔋</div><div><b>Cargador Infinito</b><small>Munición sin límites</small></div></div>
+        <label class="sw"><input type="checkbox" onchange="cnt()"><span class="track"></span></label></div>
+      <div class="slider-row">
+        <div class="slider-head"><span>🏃 Multiplicador de velocidad</span><span id="vSpd">x1.5</span></div>
+        <input type="range" min="10" max="30" value="15" oninput="vSpd.textContent='x'+(this.value/10).toFixed(1)">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>✨ Visual</h2>
+      <div class="row"><div class="info"><div class="ico">🌈</div><div><b>Skin Gratis</b><small>Desbloquea todas las skins</small></div></div>
+        <label class="sw"><input type="checkbox" onchange="cnt()"><span class="track"></span></label></div>
+      <div class="row"><div class="info"><div class="ico">🔦</div><div><b>Linterna Nocturna</b><small>Mapa siempre iluminado</small></div></div>
+        <label class="sw"><input type="checkbox" onchange="cnt()"><span class="track"></span></label></div>
+      <div class="row"><div class="info"><div class="ico">🎨</div><div><b>Color Personalizado</b><small>Tu HUD con colores neón</small></div></div>
+        <label class="sw"><input type="checkbox" checked onchange="cnt()"><span class="track"></span></label></div>
+    </div>
+
+    <button class="btn" onclick="saveCfg()">💾 GUARDAR CONFIGURACIÓN</button>
+    <div class="foot"><b>VANG</b> · Free Fire Panel — optimizado para iPhone (Safari)<br>Modo oscuro · bajo consumo · 60 FPS</div>
+  </div>
+
+</div>
+
+<script>
+var KEYS = ["VANG-FREEFIRE","VANG-2026","VANG","FREEFIRE"];
+function unlock(){
+  var v = document.getElementById('keyInput').value.trim().toUpperCase();
+  if(KEYS.indexOf(v) !== -1){
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('panel').style.display = 'block';
+    cnt();
+  } else {
+    document.getElementById('errKey').style.display = 'block';
+  }
+}
+document.getElementById('keyInput').addEventListener('keydown', function(e){
+  if(e.key === 'Enter') unlock();
+});
+function cnt(){
+  var n = 0, boxes = document.querySelectorAll('#panel input[type=checkbox]');
+  for(var i=0;i<boxes.length;i++){ if(boxes[i].checked) n++; }
+  document.getElementById('cntOn').textContent = n;
+}
+function saveCfg(){
+  var btn = event.target;
+  btn.textContent = '✅ GUARDADO';
+  setTimeout(function(){ btn.textContent = '💾 GUARDAR CONFIGURACIÓN'; }, 1600);
+}
+</script>
+</body>
+</html>
