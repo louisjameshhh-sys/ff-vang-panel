@@ -1,199 +1,218 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>VANG · Free Fire Panel</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080e17">
+<title>VANG FREE FIRE · Bermuda</title>
 <style>
-  :root{
-    --bg:#07090f; --card:#0e1420; --card2:#121a29;
-    --acc:#ff6a00; --acc2:#ffb347; --txt:#e8edf5; --mut:#8b95a7;
-    --ok:#22c55e; --line:#1c2637;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{background:var(--bg);color:var(--txt);font-family:-apple-system,'Segoe UI',Roboto,sans-serif;min-height:100vh;
-    background-image:radial-gradient(ellipse 80% 40% at 50% -5%,rgba(255,106,0,.18),transparent),radial-gradient(ellipse 60% 30% at 90% 110%,rgba(255,179,71,.07),transparent)}
-  .wrap{max-width:480px;margin:0 auto;padding:16px 14px 40px}
-
-  /* ---------- HEADER ---------- */
-  header{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
-  .logo{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--acc),#ff2d55);
-    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#fff;
-    box-shadow:0 4px 18px rgba(255,106,0,.45)}
-  .logo span{transform:skewX(-8deg)}
-  h1{font-size:19px;font-weight:800;letter-spacing:.5px}
-  h1 em{font-style:normal;color:var(--acc)}
-  .sub{font-size:11.5px;color:var(--mut);margin-top:2px}
-  .badge{margin-left:auto;background:rgba(34,197,94,.12);color:var(--ok);border:1px solid rgba(34,197,94,.35);
-    font-size:10.5px;font-weight:700;padding:5px 10px;border-radius:99px;display:flex;align-items:center;gap:5px}
-  .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pulse 1.6s infinite}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-
-  /* ---------- CARD ---------- */
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-  .card h2{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1.4px;color:var(--acc2);
-    margin-bottom:12px;display:flex;align-items:center;gap:8px}
-  .card h2::after{content:"";flex:1;height:1px;background:var(--line)}
-
-  /* ---------- GATE ---------- */
-  #gate input{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--txt);
-    padding:14px;font-size:16px;letter-spacing:2px;text-align:center;outline:none}
-  #gate input:focus{border-color:var(--acc)}
-  .btn{width:100%;margin-top:10px;background:linear-gradient(135deg,var(--acc),#ff3d2e);border:none;border-radius:12px;
-    color:#fff;font-size:15px;font-weight:800;padding:14px;cursor:pointer;letter-spacing:.5px;
-    box-shadow:0 4px 16px rgba(255,106,0,.35);transition:.15s}
-  .btn:active{transform:scale(.97)}
-  .hint{font-size:11.5px;color:var(--mut);text-align:center;margin-top:9px;line-height:1.5}
-  .err{color:#ff5a5a;font-size:12px;text-align:center;margin-top:8px;display:none}
-
-  /* ---------- MAIN PANEL ---------- */
-  #panel{display:none}
-  .row{display:flex;align-items:center;justify-content:space-between;padding:11px 2px;border-bottom:1px solid var(--line)}
-  .row:last-child{border-bottom:none}
-  .row .info{display:flex;align-items:center;gap:11px;min-width:0}
-  .ico{width:38px;height:38px;border-radius:10px;background:var(--card2);display:flex;align-items:center;
-    justify-content:center;font-size:18px;flex-shrink:0}
-  .row b{font-size:14px;display:block}
-  .row small{font-size:11px;color:var(--mut);display:block;margin-top:1px}
-  .sw{position:relative;width:50px;height:28px;flex-shrink:0;cursor:pointer}
-  .sw input{opacity:0;width:0;height:0;position:absolute}
-  .track{position:absolute;inset:0;background:#232f44;border-radius:99px;transition:.2s}
-  .track::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;
-    background:#66748c;transition:.2s}
-  .sw input:checked + .track{background:linear-gradient(135deg,var(--acc),#ff3d2e)}
-  .sw input:checked + .track::after{left:25px;background:#fff}
-
-  /* slider rows */
-  .slider-row{padding:11px 2px;border-bottom:1px solid var(--line)}
-  .slider-row:last-child{border-bottom:none}
-  .slider-head{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px}
-  .slider-head span:last-child{color:var(--acc2);font-weight:700}
-  input[type=range]{width:100%;accent-color:var(--acc);height:22px}
-
-  /* status bar */
-  .status{display:flex;gap:8px;margin-bottom:12px}
-  .chip{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 6px;text-align:center}
-  .chip b{font-size:15px;color:var(--acc2)}
-  .chip small{display:block;font-size:9.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.8px;margin-top:2px}
-
-  .foot{text-align:center;font-size:10.5px;color:var(--mut);margin-top:18px;line-height:1.6}
-  .foot b{color:var(--acc)}
+:root{color-scheme:dark;--cyan:#57f6e7;--purple:#ae7cff;--muted:#8a9aaf;--panel:#0a1019;--line:rgba(166,193,221,.12)}
+*{box-sizing:border-box}body{margin:0;background:#080e17;color:#fff;font-family:Arial,Helvetica,sans-serif;overflow:hidden}button,input{font:inherit}button{color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}button{touch-action:manipulation}svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.icons{position:absolute;width:0;height:0;overflow:hidden}
+#game{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;background:linear-gradient(#7ba5b4 40%,#6c7951 41%,#514936)}#world{position:absolute;inset:0;width:100%;height:100%;display:block}.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 35%,rgba(3,9,15,.35) 100%),linear-gradient(transparent 70%,rgba(3,9,15,.65))}.hud{position:absolute;inset:0;pointer-events:none;text-shadow:0 2px 5px #0008}.hud button{pointer-events:auto}.map{position:absolute;top:max(16px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));width:128px;text-align:center}.map-disc{width:124px;height:124px;position:relative;border-radius:50%;border:3px solid #d8e6e6a0;box-shadow:0 3px 15px #0006;overflow:hidden;background:#49664e}.map-disc svg{width:100%;height:100%;stroke:none}.map-north{position:absolute;top:5px;left:54px;font-size:10px;font-weight:900}.map-label{margin-top:7px;font-size:10px;font-weight:800;letter-spacing:2px}.map-label span{color:#bdd3d3;font-size:8px;display:block;letter-spacing:1px;margin-top:4px}.map-ping{position:absolute;inset:22px;border:1px solid #9fffea70;border-radius:50%;animation:radar 4s infinite}.player-marker{position:absolute;left:57px;top:61px;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:12px solid #fff;filter:drop-shadow(0 0 4px var(--cyan))}.enemy-dot{position:absolute;width:5px;height:5px;background:#ff7774;border-radius:50%;box-shadow:0 0 5px #ff534f}.enemy-dot.one{left:76px;top:40px}.enemy-dot.two{left:34px;top:55px}.enemy-dot.three{left:88px;top:78px}
+.compass{position:absolute;top:22px;left:50%;transform:translateX(-50%);display:flex;gap:24px;font-size:10px;color:#d4dfdf;letter-spacing:1px;align-items:center}.compass b{font-size:15px;color:#fff}.compass:after{content:'';position:absolute;top:23px;left:50%;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid #fff}.zone{position:absolute;top:63px;left:50%;transform:translateX(-50%);background:#111b21b8;border:1px solid #ffffff19;border-radius:4px;padding:8px 13px;font-size:10px;white-space:nowrap;color:#f4d692;letter-spacing:.4px}.zone span{margin-left:8px;font-weight:800;color:#fff}.match{position:absolute;right:20px;top:19px;display:flex;font-size:11px;font-weight:700;gap:1px}.match div{padding:7px 10px;background:#111b27b0}.match b{font-size:16px;margin-left:6px}.match .kills{background:#932e39a0}.match small{font-size:9px;color:#e3eaec}.brand{position:absolute;top:64px;left:165px;font-style:italic;font-size:22px;font-weight:900;letter-spacing:-1px;color:#ffffffd0}.brand span{color:#ffd87c}.health{position:absolute;left:166px;top:104px;width:190px;font-size:10px}.health-row{display:flex;align-items:center;gap:7px;margin-bottom:7px}.health-row svg{width:14px;height:14px}.health-track{height:5px;background:#0006;flex:1;box-shadow:0 0 0 1px #ffffff20}.health-track i{display:block;height:100%;background:#f5f2d9}.health-row.shield{color:#9ed9f9}.shield i{background:#83cff7}.health-row b{font-size:9px;width:45px;text-align:right}.team{position:absolute;top:167px;left:20px;font-size:10px;color:#e5e9dc}.team span{color:#e9d268;margin-right:7px}.team i{display:inline-block;width:65px;height:3px;background:#e0e9c2;margin-left:8px;vertical-align:middle}.reticle{position:absolute;top:49%;left:50%;width:26px;height:26px;transform:translate(-50%,-50%);transition:.2s;color:#fff9}.reticle:before,.reticle:after{content:'';position:absolute;background:currentColor}.reticle:before{left:12px;top:0;width:2px;height:26px}.reticle:after{top:12px;left:0;width:26px;height:2px}.reticle i{position:absolute;inset:7px;border:1px solid currentColor;border-radius:50%;background:#0002}.aiming .reticle{width:60px;height:60px;border:1px solid var(--cyan);border-radius:50%;color:var(--cyan)}.aiming .reticle:before{left:29px;height:60px}.aiming .reticle:after{top:29px;width:60px}.aiming .reticle i{inset:22px}.reticle.locked{color:var(--cyan)}.target-info{position:absolute;top:calc(49% + 32px);left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:1.5px;color:var(--cyan);white-space:nowrap}.weapon{position:absolute;right:25px;bottom:143px;width:170px;text-align:right}.weapon-name{font-size:10px;letter-spacing:2px;color:#d3dfde}.weapon-ammo{font-size:32px;font-weight:800;margin-top:2px;letter-spacing:-1px}.weapon-ammo span{font-size:17px;font-weight:400;color:#c5d1d6;letter-spacing:1px}.weapon svg{width:90px;height:25px;stroke-width:2;opacity:.85}.reload{border:1px solid #ffffff25;background:#0b141c60;border-radius:4px;padding:5px 8px;font-size:9px;margin-top:5px;letter-spacing:1px}.joystick{position:absolute;left:max(30px,env(safe-area-inset-left));bottom:46px;width:108px;height:108px;border:2px solid #ffffff2b;border-radius:50%;background:radial-gradient(circle,#ffffff0a 40%,#17232b24);touch-action:none;pointer-events:auto;box-shadow:0 0 0 9px #ffffff07}.joystick:before{content:'▲';position:absolute;top:5px;left:45px;font-size:12px;color:#fff7}.joystick-knob{position:absolute;left:29px;top:29px;width:46px;height:46px;border:2px solid #ffffff70;background:#e0eaed28;border-radius:50%;box-shadow:0 2px 10px #0003;pointer-events:none}.sprint{position:absolute;left:67px;bottom:170px;background:none;border:0;color:#fff9}.sprint svg{width:29px;height:29px}.controls{position:absolute;bottom:25px;right:max(20px,env(safe-area-inset-right));width:190px;height:112px}.action{position:absolute;width:49px;height:49px;border:1px solid #ffffff60;border-radius:50%;background:#14212a50;display:grid;place-items:center;box-shadow:inset 0 0 12px #ffffff09;transition:background .15s,transform .15s}.action:active,.action.active{background:#57f6e730;border-color:var(--cyan);transform:scale(.95)}.action svg{width:26px;height:26px}.action small{position:absolute;bottom:-14px;font-size:8px;letter-spacing:1px;color:#e2e8e8}.fire{width:76px;height:76px;right:58px;top:25px;border:2px solid #ffffff85;background:#fff1}.fire svg{width:37px;height:37px}.jump{right:0;top:0}.aim{left:0;top:0}.crouch{right:0;bottom:0}.bottom-info{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);text-align:center;font-size:9px;letter-spacing:1px;color:#b8c9c9}.bottom-info b{color:#fff;display:block;font-size:11px;margin-bottom:6px}.bottom-info span{color:var(--cyan)}.session{position:absolute;bottom:12px;left:18px;color:#adbdbe;font-size:8px;letter-spacing:1px}.feed{position:absolute;left:20px;top:209px;font-size:10px;color:#e9e7da;background:#18212165;padding:7px 10px;border-left:2px solid #e9ca78}.feed b{color:#f9dc89}.toast{position:absolute;left:50%;bottom:185px;transform:translate(-50%,8px);padding:9px 16px;background:#08131de8;border:1px solid #57f6e745;color:#d8fffa;font-size:11px;border-radius:6px;opacity:0;transition:.2s;pointer-events:none;z-index:7;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+.launcher{position:absolute;z-index:12;right:max(22px,env(safe-area-inset-right));top:65px;width:46px;height:46px;background:linear-gradient(140deg,#2b2546,#0b2129);border:1px solid #57f6e78a;border-radius:13px;color:var(--cyan);font-size:27px;font-weight:900;font-style:italic;box-shadow:0 0 22px #57f6e721,inset 0 0 14px #57f6e70a;transition:.25s}.launcher:after{content:'';position:absolute;right:-3px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--cyan);border:2px solid #0b151d}.launcher[aria-expanded=false]{border-color:var(--purple);color:var(--purple)}.menu{position:absolute;z-index:10;right:max(22px,env(safe-area-inset-right));top:123px;width:288px;max-height:calc(100% - 305px);display:flex;flex-direction:column;background:linear-gradient(145deg,#101726f7,#070d15f5);border:1px solid #526c8150;border-radius:13px;box-shadow:0 20px 65px #0008,0 0 25px #57f6e70a;backdrop-filter:blur(18px);transition:opacity .22s,transform .22s,visibility .22s;text-shadow:none;overflow:hidden}.menu.closed{opacity:0;transform:translateX(25px) scale(.97);visibility:hidden;pointer-events:none}.menu:before{content:'';height:2px;background:linear-gradient(90deg,var(--cyan),var(--purple),transparent);flex-shrink:0}.menu-header{display:flex;gap:10px;align-items:center;padding:17px 16px 12px}.mini-logo{width:34px;height:34px;background:#57f6e712;border:1px solid #57f6e738;border-radius:9px;display:grid;place-items:center;font-size:23px;font-style:italic;font-weight:900;color:var(--cyan)}h1{font-size:14px;letter-spacing:1.1px;margin:0 0 5px}h1 span{color:var(--cyan)}.menu-sub{font-size:8px;color:var(--muted);letter-spacing:1.7px}.close{margin-left:auto;border:0;background:#ffffff06;border-radius:5px;padding:4px;display:grid;place-items:center;color:#98a7bb}.close svg{width:16px;height:16px}.menu-status{display:flex;justify-content:space-between;margin:0 16px 12px;padding:9px 10px;border:1px solid #57f6e71a;background:#57f6e706;border-radius:5px;font-size:9px;color:#a6b6c6;letter-spacing:.5px}.menu-status b{color:var(--cyan);font-size:9px}.online:before{content:'';display:inline-block;width:5px;height:5px;background:var(--cyan);border-radius:50%;margin-right:5px;box-shadow:0 0 7px var(--cyan)}.menu-body{overflow-y:auto;overscroll-behavior:contain;padding:0 16px 8px;scrollbar-width:thin;scrollbar-color:#344454 transparent}.section-title{display:flex;align-items:center;gap:7px;font-size:9px;letter-spacing:1.6px;color:var(--purple);margin:13px 0 6px;font-weight:700}.section-title svg{width:13px;height:13px}.section-title:after{content:'';height:1px;flex:1;background:var(--line);margin-left:3px}.option{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.option-name{font-size:12px;font-weight:600}.option small{display:block;color:var(--muted);font-size:9px;margin-top:4px;font-weight:400}.switch{position:relative;width:35px;height:20px;flex-shrink:0}.switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}.switch i{display:block;position:absolute;inset:0;border:1px solid #384558;background:#1c2635;border-radius:20px;transition:.22s}.switch i:after{content:'';position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:#708098;transition:.22s}.switch input:checked+i{background:#57f6e722;border-color:#57f6e785;box-shadow:0 0 8px #57f6e71a}.switch input:checked+i:after{transform:translateX(15px);background:var(--cyan);box-shadow:0 0 6px #57f6e770}.switch input:focus-visible+i{outline:2px solid var(--cyan);outline-offset:3px}.slider{padding:12px 0 4px}.slider label{display:flex;justify-content:space-between;font-size:10px;color:#bac8d9}.slider output{color:var(--cyan);font-weight:700}.slider input{width:100%;height:18px;margin:7px 0 0;accent-color:var(--cyan);cursor:pointer}.menu-footer{padding:11px 16px 12px;border-top:1px solid var(--line);flex-shrink:0;display:flex;justify-content:space-between;align-items:center;font-size:8px;color:var(--muted);letter-spacing:.7px}.reset{font-size:8px;letter-spacing:1px;border:1px solid #ffffff1c;background:#ffffff04;border-radius:4px;padding:6px 8px;color:#c3cedb}.hud-effects{position:absolute;bottom:67px;left:50%;transform:translateX(-50%);display:flex;gap:5px;max-width:40%;flex-wrap:wrap;justify-content:center}.effect-chip{font-size:8px;letter-spacing:.5px;padding:4px 6px;border:1px solid #57f6e740;border-radius:3px;background:#0b1a23b0;color:var(--cyan)}.speed-active .joystick{border-color:#57f6e77a}.damage{position:absolute;left:50%;top:39%;transform:translateX(-50%);color:#ffcc68;font-size:30px;font-weight:900;opacity:0;pointer-events:none}.damage.hit{animation:hit .6s ease-out}.scope-ring{position:absolute;inset:0;pointer-events:none;opacity:0;transition:.2s;background:radial-gradient(circle at 50% 49%,transparent 22%,#040b1260 23%,#040b1290 70%)}.aiming .scope-ring{opacity:1}.orientation-note{display:none}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@keyframes radar{0%{transform:scale(.3);opacity:0}20%{opacity:.7}100%{transform:scale(1.5);opacity:0}}@keyframes hit{0%{opacity:1;transform:translate(-50%,10px)}100%{opacity:0;transform:translate(-50%,-30px)}}
+@media(min-width:1100px){.menu{width:310px;max-height:calc(100% - 270px)}.menu-header{padding:19px 18px 14px}.option{padding:12px 0}.menu-body{padding-left:18px;padding-right:18px}.map{width:148px}.map-disc{width:144px;height:144px}.map-north{left:65px}.player-marker{left:67px;top:71px}.enemy-dot.one{left:88px;top:45px}.enemy-dot.two{left:40px;top:65px}.enemy-dot.three{left:102px;top:89px}.brand,.health{left:190px}.team{top:186px}.feed{top:221px}.health{width:215px}.joystick{width:124px;height:124px;left:45px;bottom:57px}.joystick-knob{left:37px;top:37px}.joystick:before{left:53px}.sprint{left:90px;bottom:197px}}
+@media(max-width:600px) and (orientation:portrait){.map{left:12px;top:max(12px,env(safe-area-inset-top));width:100px}.map-disc{width:100px;height:100px}.map-north{left:44px}.player-marker{left:45px;top:49px}.enemy-dot.one{left:61px;top:31px}.enemy-dot.two{left:27px;top:43px}.enemy-dot.three{left:70px;top:63px}.map-label{font-size:9px}.map-label span{font-size:7px}.compass{left:59%;top:69px;gap:13px;font-size:8px}.compass b{font-size:12px}.zone{top:99px;left:auto;right:12px;transform:none;font-size:8px;padding:6px 8px}.brand{top:18px;left:128px;font-size:18px}.health{top:137px;left:14px;width:185px}.match{top:44px;right:12px;font-size:8px}.match div{padding:5px 8px}.match b{font-size:12px}.match small{font-size:7px}.launcher{top:136px;right:14px;width:39px;height:39px;font-size:24px}.menu{top:185px;right:12px;width:min(280px,calc(100% - 24px));max-height:calc(100% - 360px)}.menu-header{padding:12px 13px 10px}.menu-status{margin-bottom:4px}.menu-body{padding:0 13px 8px}.option{padding:9px 0}.team,.feed{display:none}.joystick{width:89px;height:89px;left:24px;bottom:55px}.joystick-knob{width:39px;height:39px;left:23px;top:23px}.joystick:before{left:34px}.sprint{left:51px;bottom:156px}.controls{right:12px;bottom:33px;width:171px}.fire{width:66px;height:66px;right:51px;top:30px}.action:not(.fire){width:43px;height:43px}.weapon{right:15px;bottom:159px;width:140px}.weapon-ammo{font-size:27px}.weapon svg{width:74px}.bottom-info{bottom:13px;font-size:7px;width:200px}.bottom-info b{font-size:8px;margin-bottom:4px}.session{display:none}.hud-effects{bottom:113px;max-width:70%;left:45%;font-size:7px}.toast{bottom:212px;font-size:10px}.orientation-note{display:block;position:absolute;bottom:33px;left:15px;font-size:7px;letter-spacing:.7px;color:#c0caca}.target-info{font-size:8px}}
+@media(max-height:540px) and (orientation:landscape){.map{top:10px;left:12px;width:90px}.map-disc{width:84px;height:84px}.map-north{left:35px}.player-marker{left:38px;top:40px}.enemy-dot.one{left:51px;top:25px}.enemy-dot.two{left:24px;top:35px}.enemy-dot.three{left:61px;top:53px}.map-label{font-size:8px;margin-top:4px}.map-label span,.team,.feed,.brand{display:none}.health{left:115px;top:20px;width:155px}.compass{top:14px;gap:16px}.zone{top:44px;font-size:8px;padding:5px 9px}.match{top:10px;right:12px;font-size:8px}.match div{padding:5px 8px}.match b{font-size:12px}.launcher{top:51px;right:14px;width:36px;height:36px;font-size:22px}.menu{top:96px;right:14px;width:258px;max-height:calc(100% - 113px)}.menu-header{padding:10px 13px 8px}.menu-status{padding:6px 8px;margin-bottom:4px}.menu-footer{padding:7px 13px}.option{padding:8px 0}.joystick{width:78px;height:78px;left:26px;bottom:32px}.joystick-knob{width:34px;height:34px;left:20px;top:20px}.joystick:before{left:29px}.sprint{left:47px;bottom:123px}.controls{right:287px;bottom:18px;width:165px;height:100px}.action:not(.fire){width:40px;height:40px}.fire{width:61px;height:61px;right:47px}.weapon{right:295px;bottom:126px;width:135px}.weapon svg{display:none}.weapon-ammo{font-size:25px}.bottom-info{bottom:12px;left:38%;font-size:7px}.bottom-info b{font-size:9px}.hud-effects{left:38%;bottom:49px;max-width:30%}.toast{bottom:145px}.session{font-size:7px}.menu.closed~.unused{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.damage.hit{opacity:1}}
 </style>
 </head>
 <body>
-<div class="wrap">
-
-  <header>
-    <div class="logo"><span>V</span></div>
-    <div>
-      <h1>VANG · <em>Free Fire</em></h1>
-      <div class="sub">Panel mod v2.0 · OB44 · iOS</div>
-    </div>
-    <div class="badge"><div class="dot"></div>ONLINE</div>
-  </header>
-
-  <!-- GATE -->
-  <div class="card" id="gate">
-    <h2>🔑 Llave de acceso</h2>
-    <input id="keyInput" type="text" placeholder="VANG-XXXX-XXXX" autocomplete="off" autocapitalize="characters">
-    <button class="btn" onclick="unlock()">ACTIVAR PANEL</button>
-    <div class="err" id="errKey">Llave incorrecta. Prueba con <b>VANG-FREEFIRE</b></div>
-    <div class="hint">Llave de demostración: <b style="color:var(--acc2)">VANG-FREEFIRE</b><br>También acepta: VANG-2026</div>
-  </div>
-
-  <!-- PANEL -->
-  <div id="panel">
-    <div class="status">
-      <div class="chip"><b id="cntOn">0</b><small>Activos</small></div>
-      <div class="chip"><b>HS 92%</b><small>Precisión</small></div>
-      <div class="chip"><b>0.03s</b><small>Respuesta</small></div>
-    </div>
-
-    <div class="card">
-      <h2>🎯 Aim &amp; Disparo</h2>
-      <div class="row"><div class="info"><div class="ico">🎯</div><div><b>Aimbot Automático</b><small>Puntería perfecta al headshot</small></div></div>
-        <label class="sw"><input type="checkbox" checked onchange="cnt()"><span class="track"></span></label></div>
-      <div class="row"><div class="info"><div class="ico">💥</div><div><b>Headshot Seguro</b><small>Disparo a la cabeza garantizado</small></div></div>
-        <label class="sw"><input type="checkbox" checked onchange="cnt()"><span class="track"></span></label></div>
-      <div class="row"><div class="info"><div class="ico">🔫</div><div><b>Sin Retroceso</b><div></div><small>Arma sin recoil, puro laser</small></div></div>
-        <label class="sw"><input type="checkbox" checked onchange="cnt()"><span class="track"></span></label></div>
-      <div class="row"><div class="info"><div class="ico">⚡</div><div><b>Disparo Rápido</b><small>Cadencia aumentada x2</small></div></div>
-        <label class="sw"><input type="checkbox" onchange="cnt()"><span class="track"></span></label></div>
-      <div class="slider-row">
-        <div class="slider-head"><span>🎯 Fuerza del Aimbot</span><span id="vAim">80%</span></div>
-        <input type="range" min="0" max="100" value="80" oninput="vAim.textContent=this.value+'%'">
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>👁️ Visión &amp; Mapa</h2>
-      <div class="row"><div class="info"><div class="ico">👁️</div><div><b>ESP Jugadores</b><small>Nombre, vida y distancia</small></div></div>
-        <label class="sw"><input type="checkbox" checked onchange="cnt()"><span class="track"></span></label></div>
-      <div class="row"><div class="info"><div class="ico">🧱</div><div><b>Wallhack</b><small>Ver enemigos através de paredes</small></div></div>
-        <label class="sw"><input type="checkbox" checked onchange="cnt()"><span class="track"></span></label></div>
-      <div class="row"><div class="info"><div class="ico">📦</div><div><b>Loot ESP</b><small>Armas y objetos raros en el mapa</small></div></div>
-        <label class="sw"><input type="checkbox" onchange="cnt()"><span class="track"></span></label></div>
-      <div class="row"><div class="info"><div class="ico">🌫️</div><div><b>Sin Niebla</b><small>Quita la niebla del mapa</small></div></div>
-        <label class="sw"><input type="checkbox" onchange="cnt()"><span class="track"></span></label></div>
-    </div>
-
-    <div class="card">
-      <h2>🏃 Movimiento &amp; Física</h2>
-      <div class="row"><div class="info"><div class="ico">🏃</div><div><b>Velocidad x2</b><small>Corre el doble de rápido</small></div></div>
-        <label class="sw"><input type="checkbox" onchange="cnt()"><span class="track"></span></label></div>
-      <div class="row"><div class="info"><div class="ico">🦘</div><div><b>Salto Alto</b><small>Salta mucho más alto</small></div></div>
-        <label class="sw"><input type="checkbox" onchange="cnt()"><span class="track"></span></label></div>
-      <div class="row"><div class="info"><div class="ico">🛡️</div><div><b>Vida Infinita</b><small>Escudo y HP regenerados</small></div></div>
-        <label class="sw"><input type="checkbox" onchange="cnt()"><span class="track"></span></label></div>
-      <div class="row"><div class="info"><div class="ico">🔋</div><div><b>Cargador Infinito</b><small>Munición sin límites</small></div></div>
-        <label class="sw"><input type="checkbox" onchange="cnt()"><span class="track"></span></label></div>
-      <div class="slider-row">
-        <div class="slider-head"><span>🏃 Multiplicador de velocidad</span><span id="vSpd">x1.5</span></div>
-        <input type="range" min="10" max="30" value="15" oninput="vSpd.textContent='x'+(this.value/10).toFixed(1)">
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>✨ Visual</h2>
-      <div class="row"><div class="info"><div class="ico">🌈</div><div><b>Skin Gratis</b><small>Desbloquea todas las skins</small></div></div>
-        <label class="sw"><input type="checkbox" onchange="cnt()"><span class="track"></span></label></div>
-      <div class="row"><div class="info"><div class="ico">🔦</div><div><b>Linterna Nocturna</b><small>Mapa siempre iluminado</small></div></div>
-        <label class="sw"><input type="checkbox" onchange="cnt()"><span class="track"></span></label></div>
-      <div class="row"><div class="info"><div class="ico">🎨</div><div><b>Color Personalizado</b><small>Tu HUD con colores neón</small></div></div>
-        <label class="sw"><input type="checkbox" checked onchange="cnt()"><span class="track"></span></label></div>
-    </div>
-
-    <button class="btn" onclick="saveCfg()">💾 GUARDAR CONFIGURACIÓN</button>
-    <div class="foot"><b>VANG</b> · Free Fire Panel — optimizado para iPhone (Safari)<br>Modo oscuro · bajo consumo · 60 FPS</div>
-  </div>
-
+<svg class="icons" aria-hidden="true"><defs>
+<symbol id="i-aim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></symbol>
+<symbol id="i-jump" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m6 11 5-4 4 3 5-3M11 8l-1 7-5 4m5-4 6 1 1 5"/></symbol>
+<symbol id="i-crouch" viewBox="0 0 24 24"><circle cx="14" cy="5" r="2"/><path d="m13 8-4 6 7 1 2 6m-9-7-3 7m5-10 7 1 3-4M3 22h18"/></symbol>
+<symbol id="i-fire" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="m9 15 2-8 4 4-6 4ZM12 1v3m0 16v3M1 12h3m16 0h3"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2 8 3v6c0 5-8 11-8 11S4 16 4 11V5l8-3Z"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 8-1 12 6c4-7 15-2 9 6l-9 9Z"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7l0-7Z"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="i-gun" viewBox="0 0 90 24"><path d="M3 8h18l4-4h27v4h29v4H54l-8 3H32l-4 7h-8l3-11H3ZM36 15l6 7h8l-3-8M57 6h8M72 8V5"/></symbol>
+</defs></svg>
+<main id="game" aria-label="Escena interactiva de Free Fire en Bermuda">
+<canvas id="world" aria-label="Mapa de Bermuda generado en canvas con edificios, palmeras y enemigos"></canvas>
+<div class="vignette"></div><div class="scope-ring"></div>
+<div class="hud">
+ <div class="map"><div class="map-disc"><svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#456752"/><path d="M0 17 35 28 40 0M120 74 82 83 98 120M0 93 30 75 22 120" stroke="#729570" stroke-width="14"/><path d="M-5 64 40 58 68 78 125 34" stroke="#b0a78b" stroke-width="9"/><path d="M65-5 56 35 40 58 42 125" stroke="#b0a78b" stroke-width="6"/><path d="M94 0q-24 25 10 45t-5 80" stroke="#6599a6" stroke-width="10"/><g fill="#d1c8ad" stroke="#303f3c" stroke-width="2"><path d="M12 34h17v13H12zM46 16h13v12H46zM63 40h14v16H63zM54 86h17v12H54zM13 83h12v9H13zM86 60h16v12H86z"/></g><circle cx="60" cy="60" r="50" stroke="#d9edd240" stroke-width="1" fill="none"/></svg><span class="map-north">N</span><div class="map-ping"></div><i class="player-marker"></i><i class="enemy-dot one"></i><i class="enemy-dot two"></i><i class="enemy-dot three"></i></div><div class="map-label">BERMUDA<span>PEAK · BATTLE ROYALE</span></div></div>
+ <div class="compass"><span>NW</span><span>300</span><b>330</b><span>N</span><span>30</span></div>
+ <div class="zone">⚠ La zona segura se reduce en <span id="zone-time">01:42</span></div>
+ <div class="match"><div><small>VIVOS</small><b>12</b></div><div class="kills"><small>KILLS</small><b id="kills">25</b></div></div>
+ <div class="brand">FREE F<span>I</span>RE</div>
+ <div class="health"><div class="health-row shield"><svg><use href="#i-shield"/></svg><div class="health-track"><i style="width:100%"></i></div><b>100/100</b></div><div class="health-row"><svg><use href="#i-heart"/></svg><div class="health-track"><i style="width:100%"></i></div><b>200/200</b></div></div>
+ <div class="team"><span>01</span> VANG・PLAYER <i></i></div><div class="feed" id="feed"><b>VANG・PLAYER</b> &nbsp;撃&nbsp; eliminated RAVEN <span style="color:#fff8">[SCAR]</span></div>
+ <div class="reticle" id="reticle"><i></i></div><div class="target-info" id="target-info">SCAR · AUTO</div><div class="damage" id="damage">148</div>
+ <button class="sprint" id="sprint" aria-label="Correr"><svg><use href="#i-jump"/></svg></button>
+ <div class="joystick" id="joystick" role="button" tabindex="0" aria-label="Joystick: arrastra para moverte o usa WASD y flechas"><div class="joystick-knob" id="knob"></div></div>
+ <div class="weapon"><div class="weapon-name">SCAR · 5.56 MM</div><svg><use href="#i-gun"/></svg><div class="weapon-ammo"><b id="ammo">30</b><span> / <span id="reserve">90</span></span></div><button class="reload" id="reload">↻ RECARGAR</button></div>
+ <div class="controls"><button class="action aim" id="aim" aria-label="Apuntar" aria-pressed="false"><svg><use href="#i-aim"/></svg><small>MIRA</small></button><button class="action fire" id="fire" aria-label="Disparar"><svg><use href="#i-fire"/></svg></button><button class="action jump" id="jump" aria-label="Saltar"><svg><use href="#i-jump"/></svg><small>SALTO</small></button><button class="action crouch" id="crouch" aria-label="Agacharse" aria-pressed="false"><svg><use href="#i-crouch"/></svg></button></div>
+ <div class="hud-effects" id="effects"></div><div class="bottom-info"><b>VANG・PLAYER <span>LV. 70</span></b><span id="hs-hud">HS 92%</span> &nbsp; · &nbsp; <span id="speed-hud">SPD ×1.0</span> &nbsp; · &nbsp; <span id="fps">60 FPS</span></div><div class="session">BERMUDA / SOLO &nbsp; · &nbsp; ESCENA INTERACTIVA</div><div class="orientation-note">GIRA PARA UNA VISTA MÁS AMPLIA</div>
 </div>
-
+<button class="launcher" id="launcher" aria-label="Abrir o cerrar menú VANG" aria-expanded="true" aria-controls="menu">V</button>
+<aside class="menu" id="menu" aria-label="Menú VANG Free Fire">
+ <div class="menu-header"><div class="mini-logo">V</div><div><h1>VANG <span>FREE FIRE</span></h1><div class="menu-sub">ELITE PANEL / V.3.0</div></div><button class="close" id="close" aria-label="Cerrar menú"><svg><use href="#i-close"/></svg></button></div>
+ <div class="menu-status"><span class="online">VISUAL ENGINE</span><b><span id="active-count">0</span> ACTIVOS</b></div>
+ <div class="menu-body">
+ <div class="section-title"><svg><use href="#i-aim"/></svg>AIM ASSIST</div>
+ <label class="option"><span class="option-name">Aimbot<small>Fija la mira al objetivo más cercano</small></span><span class="switch"><input type="checkbox" data-feature="aimbot" aria-label="Aimbot"><i></i></span></label>
+ <label class="option"><span class="option-name">Headshot %<small>Precisión visual al disparar</small></span><span class="switch"><input type="checkbox" data-feature="headshot" aria-label="Headshot %"><i></i></span></label>
+ <div class="slider"><label for="hs">HEADSHOT RATE <output id="hs-value" for="hs">92%</output></label><input id="hs" type="range" min="0" max="100" value="92" aria-label="Porcentaje de headshot"></div>
+ <div class="section-title"><svg><use href="#i-eye"/></svg>VISUAL / ESP</div>
+ <label class="option"><span class="option-name">ESP Line<small>Traza la posición de los enemigos</small></span><span class="switch"><input type="checkbox" data-feature="espLine" aria-label="ESP Line"><i></i></span></label>
+ <label class="option"><span class="option-name">ESP Box<small>Cajas, distancia y barra de vida</small></span><span class="switch"><input type="checkbox" data-feature="espBox" aria-label="ESP Box"><i></i></span></label>
+ <label class="option"><span class="option-name">Wallhack<small>Siluetas visibles detrás de edificios</small></span><span class="switch"><input type="checkbox" data-feature="wallhack" aria-label="Wallhack"><i></i></span></label>
+ <div class="section-title"><svg><use href="#i-bolt"/></svg>COMBAT / MOVEMENT</div>
+ <label class="option"><span class="option-name">Speed Hack<small>Movimiento y estela acelerados ×2</small></span><span class="switch"><input type="checkbox" data-feature="speed" aria-label="Speed Hack"><i></i></span></label>
+ <label class="option"><span class="option-name">No Recoil<small>Estabiliza la mira al disparar</small></span><span class="switch"><input type="checkbox" data-feature="noRecoil" aria-label="No Recoil"><i></i></span></label>
+ <label class="option"><span class="option-name">Magic Bullet<small>Proyectil neón dirigido al objetivo</small></span><span class="switch"><input type="checkbox" data-feature="magic" aria-label="Magic Bullet"><i></i></span></label>
+ </div><div class="menu-footer"><span>● CONFIGURACIÓN LOCAL</span><button class="reset" id="reset">RESTABLECER</button></div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<p class="sr-only">Escena de juego generada localmente. Los ajustes VANG afectan esta simulación visual.</p>
+</main>
 <script>
-var KEYS = ["VANG-FREEFIRE","VANG-2026","VANG","FREEFIRE"];
-function unlock(){
-  var v = document.getElementById('keyInput').value.trim().toUpperCase();
-  if(KEYS.indexOf(v) !== -1){
-    document.getElementById('gate').style.display = 'none';
-    document.getElementById('panel').style.display = 'block';
-    cnt();
-  } else {
-    document.getElementById('errKey').style.display = 'block';
-  }
-}
-document.getElementById('keyInput').addEventListener('keydown', function(e){
-  if(e.key === 'Enter') unlock();
-});
-function cnt(){
-  var n = 0, boxes = document.querySelectorAll('#panel input[type=checkbox]');
-  for(var i=0;i<boxes.length;i++){ if(boxes[i].checked) n++; }
-  document.getElementById('cntOn').textContent = n;
-}
-function saveCfg(){
-  var btn = event.target;
-  btn.textContent = '✅ GUARDADO';
-  setTimeout(function(){ btn.textContent = '💾 GUARDAR CONFIGURACIÓN'; }, 1600);
-}
+(() => {
+ 'use strict';
+ const $ = id => document.getElementById(id), canvas = $('world'), ctx = canvas.getContext('2d');
+ const background = document.createElement('canvas'), bg = background.getContext('2d');
+ const defaults = {aimbot:true,headshot:true,espLine:false,espBox:true,wallhack:false,speed:false,noRecoil:false,magic:false,hs:92};
+ let settings = {...defaults};
+ try {const saved = JSON.parse(localStorage.getItem('vang-scene-v3')); if(saved && typeof saved === 'object') {for(const key of Object.keys(defaults)) if(typeof saved[key] === typeof defaults[key]) settings[key] = saved[key];}} catch (_) {}
+ settings.hs = Math.max(0,Math.min(100,settings.hs));
+ let W=0,H=0,dpr=1,time=0,last=0,frameCount=0,fpsTime=0,ammo=30,reserve=90,kills=25,shots=0;
+ let cameraX=0,moveX=0,moveY=0,jumpAt=-10,crouched=false,aiming=false,shotAt=-10,reloading=false,toastTimer;
+ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const enemies = [{x:-2.8,z:20,name:'RAVEN',hp:80},{x:3.2,z:29,name:'GHOST',hp:65},{x:9,z:25,name:'COBRA',hp:100,hidden:true}];
+ const buildings = [{x:-10,z:23,w:8,d:9,h:7,color:'#d2c2a0'},{x:9,z:32,w:8,d:10,h:8,color:'#a6b8b1'},{x:-12,z:47,w:10,d:12,h:10,color:'#d5d0b9'},{x:15,z:65,w:12,d:12,h:9,color:'#bcbaa3'},{x:0,z:85,w:7,d:8,h:7,color:'#b3c2b6'}];
+ function notify(message) {$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1800);}
+ function save() {try{localStorage.setItem('vang-scene-v3',JSON.stringify(settings));}catch(_){}}
+ function sync() {
+  document.querySelectorAll('[data-feature]').forEach(input=>input.checked=settings[input.dataset.feature]);
+  $('hs').value=settings.hs;$('hs-value').textContent=settings.hs+'%';
+  $('hs-hud').textContent='HS '+(settings.headshot?settings.hs:0)+'%';$('speed-hud').textContent='SPD ×'+(settings.speed?'2.0':'1.0');
+  $('active-count').textContent=Object.keys(defaults).filter(k=>k!=='hs'&&settings[k]).length;
+  $('game').classList.toggle('speed-active',settings.speed);$('reticle').classList.toggle('locked',settings.aimbot);
+  $('target-info').textContent=settings.aimbot?'TARGET LOCK · RAVEN · 20 M':'SCAR · AUTO';
+  const labels={espLine:'ESP LINE',espBox:'ESP BOX',wallhack:'WALL',speed:'SPD ×2',noRecoil:'RECOIL 0',magic:'MAGIC'};
+  $('effects').replaceChildren(...Object.keys(labels).filter(k=>settings[k]).map(k=>{const el=document.createElement('span');el.className='effect-chip';el.textContent=labels[k];return el;}));
+ }
+ document.querySelectorAll('[data-feature]').forEach(input=>input.addEventListener('change',()=>{settings[input.dataset.feature]=input.checked;sync();save();notify(input.getAttribute('aria-label')+' · '+(input.checked?'ON':'OFF'));}));
+ $('hs').addEventListener('input',e=>{settings.hs=Number(e.target.value);sync();save();});
+ $('reset').addEventListener('click',()=>{settings={...defaults};sync();save();notify('Configuración restablecida');});
+ function setMenu(open) {$('menu').classList.toggle('closed',!open);$('menu').inert=!open;$('launcher').setAttribute('aria-expanded',String(open));if(!open&&$('menu').contains(document.activeElement)) $('launcher').focus();}
+ $('launcher').addEventListener('click',()=>setMenu($('menu').classList.contains('closed')));$('close').addEventListener('click',()=>setMenu(false));
+ function poly(c,points,fill,stroke) {c.beginPath();points.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
+ function line(c,a,b,color,width=1) {c.beginPath();c.moveTo(...a);c.lineTo(...b);c.strokeStyle=color;c.lineWidth=width;c.stroke();}
+ function project(x,y,z) {const f=Math.max(W*.68,H*.72),s=f/z;return [W*.5+(x-cameraX)*s,H*.40+(2.5-y)*s,s];}
+ function building(c,b) {
+  const x=b.x,w=b.w/2,z=b.z,d=b.d,h=b.h;
+  const a=project(x-w,0,z),bb=project(x+w,0,z),cc=project(x+w,h,z),dd=project(x-w,h,z);
+  const side=x>0?x-w:x+w,edge=x>0?x+w:x-w;
+  poly(c,[project(side,0,z),project(side,0,z+d),project(side,h,z+d),project(side,h,z)],x>0?'#748c88':'#a0987d');
+  poly(c,[a,bb,cc,dd],b.color,'#676f6350');
+  poly(c,[dd,cc,project(x+w,h,z+d),project(x-w,h,z+d)],'#6e746b');
+  poly(c,[project(x-w-.35,h,z-.25),project(x+w+.35,h,z-.25),project(x+w+.35,h+.3,z-.25),project(x-w-.35,h+.3,z-.25)],'#65736d');
+  poly(c,[project(edge,0,z),project(edge,0,z+d),project(edge,h,z+d),project(edge,h,z)],x>0?'#7c8c80':'#9c967c');
+  for(let floor=0;floor<Math.floor(h/3);floor++) for(let n=0;n<3;n++) {const wx=x-w+1+n*(b.w-2)/3,wy=1+floor*3;poly(c,[project(wx,wy,z-.04),project(wx+1.1,wy,z-.04),project(wx+1.1,wy+1.3,z-.04),project(wx,wy+1.3,z-.04)],'#293f43','#dbd4b480');line(c,project(wx+.55,wy,z-.07),project(wx+.55,wy+1.3,z-.07),'#98a69a',1);}
+  poly(c,[project(x-.65,0,z-.08),project(x+.65,0,z-.08),project(x+.65,2.2,z-.08),project(x-.65,2.2,z-.08)],'#354642');
+  line(c,project(x-w,3,z-.08),project(x+w,3,z-.08),'#8b968780',2);
+ }
+ function palm(c,x,z,height=9) {
+  const p=project(x,0,z),top=project(x-.6,height,z);c.strokeStyle='#665e43';c.lineWidth=p[2]*.25;c.beginPath();c.moveTo(p[0],p[1]);c.quadraticCurveTo(p[0]-.7*p[2],p[1]-height*p[2]*.5,top[0],top[1]);c.stroke();
+  for(let i=0;i<7;i++){const a=i*Math.PI*2/7,l=p[2]*(2.5+(i%3)*.4),ex=top[0]+Math.cos(a)*l,ey=top[1]+Math.sin(a)*l*.36+p[2]*.5;poly(c,[[top[0],top[1]],[top[0]+Math.cos(a+.3)*l*.6,top[1]+Math.sin(a)*l*.2-p[2]*.4],[ex,ey],[top[0]+Math.cos(a-.2)*l*.6,top[1]+Math.sin(a)*l*.3]],i%2?'#405d37':'#537648');}
+ }
+ function makeBackground() {
+  const sky=bg.createLinearGradient(0,0,0,H*.55);sky.addColorStop(0,'#658f9d');sky.addColorStop(.65,'#b1ccca');sky.addColorStop(1,'#dbe0c6');bg.fillStyle=sky;bg.fillRect(0,0,W,H);
+  const sun=bg.createRadialGradient(W*.28,H*.17,0,W*.28,H*.17,W*.36);sun.addColorStop(0,'#fff5d960');sun.addColorStop(1,'#fff5d900');bg.fillStyle=sun;bg.fillRect(0,0,W,H*.5);
+  for(let i=0;i<9;i++){bg.fillStyle='#eff4dd16';bg.beginPath();bg.ellipse((i*.17%1)*W,H*(.14+(i%3)*.06),W*(.08+(i%2)*.04),H*.018,0,0,Math.PI*2);bg.fill();}
+  for(let layer=0;layer<3;layer++){const points=[[0,H*.48]];for(let i=0;i<=20;i++)points.push([i*W/20,H*(.35+layer*.027)-Math.sin(i*1.7+layer)*H*.032-Math.sin(i*.6)*H*.035]);points.push([W,H*.52]);poly(bg,points,['#8fa9a0','#81978a','#718675'][layer]);}
+  const ground=bg.createLinearGradient(0,H*.4,0,H);ground.addColorStop(0,'#7f8c62');ground.addColorStop(.5,'#778059');ground.addColorStop(1,'#626348');bg.fillStyle=ground;bg.fillRect(0,H*.44,W,H*.56);
+  poly(bg,[project(-3.5,0,130),project(3.5,0,130),project(6,0,2),project(-6,0,2)],'#99917b');
+  poly(bg,[project(-3.5,0,130),project(-3.7,0,130),project(-6.5,0,2),project(-6,0,2)],'#c0b396');
+  poly(bg,[project(3.5,0,130),project(3.7,0,130),project(6.5,0,2),project(6,0,2)],'#b0a58b');
+  let seed=179;const rand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  for(let i=0;i<1900;i++){const x=rand()*W,y=H*.44+rand()*H*.56;bg.fillStyle=i%3?'#c2bb8f20':'#334f302d';bg.fillRect(x,y,1+(y/H)*4,1+(y/H)*2);}
+  for(let z=100;z>6;z-=7)line(bg,project(-.025,0,z),project(.025,0,z-2),'#b7ad8e55',2);
+  const objects=[...buildings.map(b=>({z:b.z,draw:()=>building(bg,b)})),...[-19,-16,20,25,-25,32].map((x,i)=>({z:23+i*9,draw:()=>palm(bg,x,23+i*9)}))];objects.sort((a,b)=>b.z-a.z).forEach(o=>o.draw());
+  // Low foreground cover, crates and grass keep the scene grounded in a third-person map.
+  poly(bg,[project(-8,0,10),project(-4,0,10),project(-4,1.1,10),project(-8,1.1,10)],'#a89c7e');
+  line(bg,project(-8,1.1,10),project(-4,1.1,10),'#d1c5a5',3);
+  for(let i=0;i<100;i++){const x=rand()*W,y=H*(.58+rand()*.42);if(Math.abs(x-W/2)<W*(y/H)*.24)continue;line(bg,[x,y],[x+(rand()-.5)*10,y-3-rand()*12],'#465c3680',1.5);}
+  const haze=bg.createLinearGradient(0,H*.30,0,H*.60);haze.addColorStop(0,'#cbd6c519');haze.addColorStop(.5,'#cbd6c526');haze.addColorStop(1,'#cbd6c500');bg.fillStyle=haze;bg.fillRect(0,H*.30,W,H*.3);
+ }
+ function resize() {W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);background.width=canvas.width;background.height=canvas.height;ctx.setTransform(dpr,0,0,dpr,0,0);bg.setTransform(dpr,0,0,dpr,0,0);makeBackground();}
+ function soldier(c,x,y,s,player=false,ghost=false) {
+  c.save();c.translate(x,y);c.scale(s,s);if(ghost){c.globalAlpha=.75;c.shadowColor='#ae7cff';c.shadowBlur=14;}
+  const dark=ghost?'#aa7bff':player?'#192932':'#283c3d',vest=ghost?'#c49aff':player?'#3d5556':'#6b6551';
+  c.fillStyle='#0004';c.beginPath();c.ellipse(0,0,18,5,0,0,Math.PI*2);c.fill();
+  poly(c,[[-12,-42],[-1,-41],[-2,-7],[-8,-2],[-15,-4]],dark);poly(c,[[1,-41],[12,-42],[17,-5],[9,-2],[5,-7]],dark);
+  poly(c,[[-16,-4],[-5,-4],[-3,0],[-18,0]],'#172128');poly(c,[[8,-4],[18,-4],[22,0],[8,0]],'#172128');
+  poly(c,[[-15,-78],[11,-80],[18,-46],[7,-37],[-13,-40],[-19,-59]],vest);
+  poly(c,[[-11,-74],[8,-76],[12,-47],[-12,-46]],dark);
+  for(let i=0;i<3;i++){c.fillStyle=ghost?'#d7b4ff':'#69766a';c.fillRect(-10+i*7,-58,5,10);}
+  poly(c,[[-16,-77],[-23,-66],[-20,-46],[-12,-50],[-15,-62]],vest);
+  poly(c,[[12,-76],[21,-65],[31,-73],[35,-67],[20,-53],[12,-60]],vest);
+  c.fillStyle=ghost?'#dab8ff':'#ae9072';c.beginPath();c.ellipse(-1,-87,9,11,-.1,0,Math.PI*2);c.fill();
+  poly(c,[[-11,-88],[-10,-98],[0,-103],[10,-96],[11,-86]],player?'#243039':'#4d5549');
+  line(c,[-9,-91],[10,-89],ghost?'#f0ceff':'#728079',2);
+  poly(c,[[19,-72],[48,-80],[49,-76],[23,-66]],'#17242d');poly(c,[[28,-70],[31,-57],[36,-59],[34,-73]],'#2e3a40');
+  if(player){poly(c,[[-12,-73],[5,-73],[9,-46],[-13,-43],[-17,-52]],'#202e35');poly(c,[[-10,-68],[3,-68],[4,-48],[-11,-48]],'#485951');line(c,[-10,-59],[4,-59],'#748377',2);poly(c,[[-14,-74],[-10,-75],[5,-41],[1,-39]],'#9d9a7c');line(c,[-13,-74],[7,-37],'#19272d',3);}
+  c.restore();
+ }
+ function enemyPosition(e,i) {const sway=reduced?0:Math.sin(time*.7+i)*.35;return project(e.x+sway,0,e.z);}
+ function drawEnemy(e,i) {
+  if(e.hidden&&!settings.wallhack)return;
+  const p=enemyPosition(e,i),s=p[2]*.019,eh=103*s,ew=46*s;
+  soldier(ctx,p[0],p[1],s,false,e.hidden);
+  if(settings.espBox){const color=e.hidden?'#bc8aff':'#64ffe5';ctx.strokeStyle=color;ctx.lineWidth=1.2;ctx.strokeRect(p[0]-ew*.5,p[1]-eh,ew,eh);ctx.fillStyle='#0a1820b0';ctx.fillRect(p[0]-ew*.5,p[1]-eh-21,Math.max(ew,80),17);ctx.font='bold 9px Arial';ctx.fillStyle=color;ctx.fillText(e.name+' · '+e.z+' M',p[0]-ew*.5+3,p[1]-eh-9);ctx.fillStyle='#142f25';ctx.fillRect(p[0]-ew*.5-5,p[1]-eh,2,eh);ctx.fillStyle=color;ctx.fillRect(p[0]-ew*.5-5,p[1]-eh*e.hp/100,2,eh*e.hp/100);}
+  if(settings.espLine){line(ctx,[W*.5,H*.87],[p[0],p[1]],e.hidden?'#b685ff95':'#57f6e780');ctx.fillStyle='#57f6e7';ctx.beginPath();ctx.arc(p[0],p[1],2,0,Math.PI*2);ctx.fill();}
+ }
+ function draw(now) {
+  const dt=Math.min((now-last)/1000||.016,.05);last=now;time=now/1000;
+  if(moveX||moveY){const next=Math.max(-2,Math.min(2,cameraX+moveX*dt*(settings.speed?2:1)));if(Math.abs(next-cameraX)>.001){cameraX=next;makeBackground();}}
+  const recoil=time-shotAt<.12&&!settings.noRecoil?Math.sin((time-shotAt)*26)*5:0;
+  ctx.save();ctx.translate(0,recoil);ctx.drawImage(background,0,0,W,H);
+  enemies.forEach(drawEnemy);
+  const target=enemyPosition(enemies[0],0),targetY=target[1]-target[2]*1.82;
+  if(settings.aimbot){line(ctx,[W*.5,H*.49],[target[0],targetY],'#57f6e7a0',1);ctx.strokeStyle='#57f6e7';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(target[0],targetY,9,0,Math.PI*2);ctx.stroke();ctx.font='8px Arial';ctx.fillStyle='#a5fff1';ctx.fillText('LOCK',target[0]+13,targetY+3);}
+  const scale=Math.min(H/400,W/310),playerX=W*.44,playerY=H*.89;
+  const jumping=Math.max(0,1-(time-jumpAt)/.7);const jumpOffset=jumping?Math.sin(jumping*Math.PI)*H*.095:0;
+  const walking=!reduced&&(moveX||moveY)?Math.sin(time*(settings.speed?18:9))*3:0;
+  ctx.save();ctx.translate(playerX,playerY-jumpOffset+walking);if(crouched)ctx.scale(1,.75);soldier(ctx,0,0,scale,true);ctx.restore();
+  if(settings.speed&&!reduced){for(let i=0;i<6;i++)line(ctx,[playerX-35*scale-i*12,playerY-20*scale-i*8],[playerX-65*scale-i*18,playerY-20*scale-i*8],'#57f6e74a',1.5);}
+  const age=time-shotAt;
+  if(age<.16){const muzzle=[playerX+48*scale,playerY-78*scale-jumpOffset];line(ctx,muzzle,[target[0],targetY],settings.magic?'#bd8aff':'#ffd38b',settings.magic?3:1.3);ctx.fillStyle=settings.magic?'#d8b4ff':'#fff4bf';ctx.beginPath();ctx.arc(...muzzle,settings.magic?9:5,0,Math.PI*2);ctx.fill();}
+  if(settings.magic){ctx.strokeStyle='#bb85ff80';ctx.setLineDash([4,7]);ctx.beginPath();ctx.moveTo(playerX+48*scale,playerY-78*scale);ctx.quadraticCurveTo(W*.68,H*.28,target[0],targetY);ctx.stroke();ctx.setLineDash([]);}
+  ctx.restore();
+  frameCount++;if(now-fpsTime>=1000){$('fps').textContent=Math.min(60,Math.round(frameCount*1000/(now-fpsTime)))+' FPS';frameCount=0;fpsTime=now;}
+  requestAnimationFrame(draw);
+ }
+ function fire() {
+  if(reloading)return;if(ammo<=0){notify('Cargador vacío · Recarga con R');return;}
+  ammo--;shots++;$('ammo').textContent=ammo;shotAt=performance.now()/1000;
+  const head=settings.headshot&&Math.random()*100<settings.hs;
+  $('damage').textContent=head?'148 · HEADSHOT':settings.magic?'96 · MAGIC':'37';$('damage').classList.remove('hit');void $('damage').offsetWidth;$('damage').classList.add('hit');
+  if(shots%4===0){kills++;$('kills').textContent=kills;$('feed').textContent='VANG・PLAYER  撃  eliminated '+enemies[0].name+' [SCAR]';notify(head?'HEADSHOT · +1 KILL':'ENEMIGO ELIMINADO · +1 KILL');}
+ }
+ function reload() {if(reloading||ammo===30)return;if(!reserve){notify('Sin munición de reserva');return;}reloading=true;$('reload').textContent='RECARGANDO…';setTimeout(()=>{const n=Math.min(30-ammo,reserve);ammo+=n;reserve-=n;$('ammo').textContent=ammo;$('reserve').textContent=reserve;$('reload').textContent='↻ RECARGAR';reloading=false;notify('SCAR recargada');},850);}
+ function toggleAim() {aiming=!aiming;$('game').classList.toggle('aiming',aiming);$('aim').classList.toggle('active',aiming);$('aim').setAttribute('aria-pressed',String(aiming));}
+ function toggleCrouch() {crouched=!crouched;$('crouch').classList.toggle('active',crouched);$('crouch').setAttribute('aria-pressed',String(crouched));}
+ $('fire').addEventListener('click',fire);$('reload').addEventListener('click',reload);$('aim').addEventListener('click',toggleAim);$('jump').addEventListener('click',()=>{jumpAt=performance.now()/1000;});$('crouch').addEventListener('click',toggleCrouch);
+ $('sprint').addEventListener('click',()=>{settings.speed=!settings.speed;sync();save();notify(settings.speed?'SPRINT ×2':'VELOCIDAD NORMAL');});
+ let pointer=null;
+ function joystickMove(e) {const r=$('joystick').getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,max=r.width*.28,len=Math.hypot(dx,dy)||1,f=Math.min(1,max/len);moveX=dx*f/max;moveY=dy*f/max;$('knob').style.transform=`translate(${dx*f}px,${dy*f}px)`;}
+ $('joystick').addEventListener('pointerdown',e=>{pointer=e.pointerId;$('joystick').setPointerCapture(pointer);joystickMove(e);});
+ $('joystick').addEventListener('pointermove',e=>{if(e.pointerId===pointer)joystickMove(e);});
+ function stopMove(){pointer=null;moveX=moveY=0;$('knob').style.transform='';}
+ ['pointerup','pointercancel','lostpointercapture'].forEach(type=>$('joystick').addEventListener(type,stopMove));
+ const keys=new Set();
+ function keyboardMove(){moveX=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);moveY=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0);$('knob').style.transform=`translate(${moveX*20}px,${moveY*20}px)`;}
+ addEventListener('keydown',e=>{if(e.key==='Escape'){setMenu(false);return;}if(['INPUT','BUTTON'].includes(document.activeElement.tagName))return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(e.repeat)return;keys.add(k);keyboardMove();if(k===' ')fire();if(k==='r')reload();if(k==='v')setMenu($('menu').classList.contains('closed'));if(k==='c')toggleCrouch();if(k==='q')toggleAim();if(k==='j')jumpAt=performance.now()/1000;});
+ addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());keyboardMove();});addEventListener('blur',()=>{keys.clear();stopMove();});
+ let zone=102;setInterval(()=>{zone=Math.max(0,zone-1);$('zone-time').textContent=String(Math.floor(zone/60)).padStart(2,'0')+':'+String(zone%60).padStart(2,'0');},1000);
+ addEventListener('resize',resize);sync();resize();requestAnimationFrame(draw);
+})();
 </script>
 </body>
 </html>
